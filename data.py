@@ -16,10 +16,10 @@ def _get(path, token, **params):
     return r.json()
 
 
-@st.cache_data(ttl=3600, show_spinner=False)
+@st.cache_data(ttl=300, show_spinner=False)
 def prices(ticker, day, _token):
     rows = _get(f"eod/{ticker}.US", _token,
-                **{"from": str(day - timedelta(days=120)), "to": str(day)})
+                **{"from": str(day - timedelta(days=600)), "to": str(day)})
     if not rows:
         return pd.DataFrame()
     df = pd.DataFrame(rows)
@@ -27,7 +27,7 @@ def prices(ticker, day, _token):
     return df.set_index("date")
 
 
-@st.cache_data(ttl=3600, show_spinner=False)
+@st.cache_data(ttl=300, show_spinner=False)
 def news(ticker, day, _token):
     # Starts two days early so Monday includes weekend headlines
     return _get("news", _token, s=f"{ticker}.US", limit=8,
