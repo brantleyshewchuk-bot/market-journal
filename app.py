@@ -178,3 +178,5 @@ with tabs[8]:
     extras.company(day, token)
 with tabs[9]:
     daily.scorecard(MARKETS, token)
+import export
+export.show(day, MARKETS, SECTORS, stocks, token)
