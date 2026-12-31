@@ -36,6 +36,16 @@ st.markdown("""<style>
 [data-testid="stMetric"]{border:1px solid #26354d;border-radius:12px;padding:12px 16px}
 </style>""", unsafe_allow_html=True)
 token = st.secrets["EODHD_API_TOKEN"]
+import hmac
+if not st.session_state.get("ok"):
+    st.title("Shewchuk Overview")
+    pw = st.text_input("Password", type="password")
+    if hmac.compare_digest(pw.encode(), st.secrets["APP_PASSWORD"].encode()):
+        st.session_state["ok"] = True
+        st.rerun()
+    if pw:
+        st.error("Wrong password.")
+    st.stop()
 
 
 def table(names, day):
