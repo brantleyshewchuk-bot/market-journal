@@ -7,6 +7,7 @@ import data
 import journal
 import views
 import extras
+import sp
 import daily
 import events
 views.backup()
@@ -18,7 +19,6 @@ SECTORS = {"XLK": "Technology", "XLF": "Financials", "XLE": "Energy", "XLV": "He
            "XLY": "Cons. discretionary", "XLP": "Cons. staples", "XLI": "Industrials",
            "XLB": "Materials", "XLU": "Utilities", "XLRE": "Real estate",
            "XLC": "Communications"}
-STOCKS = "AAPL, MSFT, NVDA, AMZN, GOOGL, META, TSLA, AVGO, AMD, NFLX, JPM, BAC, GS, V, MA, XOM, CVX, UNH, LLY, JNJ, WMT, COST, HD, PG, KO, MCD, DIS, BA, CAT, CRM"
 PERIODS = {"1 day": 1, "1 week": 5, "1 month": 21}
 LEVELS = ["Unsure", "Plausible", "Clear"]
 
@@ -80,7 +80,7 @@ head.markdown('<div class="hero"><b>Shewchuk Overview</b>'
 day = pick.date_input("Date", date.today(), max_value=date.today())
 
 sectors = table(SECTORS, day)
-stocks = table({t: t for t in STOCKS.split(", ")}, day)
+stocks = sp.load(day, token)
 s = sectors.dropna(subset=["1 day"]).sort_values("1 day", ascending=False)
 m = stocks.dropna(subset=["1 day"]).sort_values("1 day", ascending=False)
 if len(s) and len(m):
@@ -94,7 +94,7 @@ if len(s) and len(m):
              ("Top stock", m.iloc[0]), ("Weakest stock", m.iloc[-1])]
     for col, (label, r) in zip(st.columns(4), cards):
         col.metric(label, r["Name"], f'{r["1 day"]:+.2f}%')
-    st.caption(f"Latest close: {s.iloc[0]['As of']}. Stocks are from your watchlist.")
+    st.caption(f"Latest close: {s.iloc[0]['As of']}. Stocks are from the S&P 500.")
 
 daily.glance(day, MARKETS, SECTORS, token)
 main, rail = st.columns([3.3, 1], gap="large")
@@ -130,7 +130,7 @@ with tabs[1]:
 with tabs[2]:
     views.ranking(sectors, "r2")
 with tabs[3]:
-    views.ranking(stocks, "r3")
+    sp.show(stocks, "r3")
 with tabs[4]:
     friday = day + timedelta(days=4 - day.weekday())
     st.subheader(f"Week ending {friday:%b %d, %Y}")
@@ -150,7 +150,7 @@ with tabs[5]:
 
 with rail:
     st.subheader("Leaderboard")
-    st.caption("1-day change, 30 large US stocks")
+    st.caption("1-day change, S&P 500")
     for title, part in (("Top 8", m.head(8)), ("Bottom 5", m.tail(5).iloc[::-1])):
         with st.container(border=True):
             st.markdown(f"**{title}**")
@@ -173,10 +173,11 @@ with tabs[4]:
 with tabs[6]:
     extras.reaction(day, MARKETS, token)
 with tabs[7]:
-    extras.sp500(day, token)
+    sp.show(stocks, "sp", sectors=True)
 with tabs[8]:
     extras.company(day, token)
 with tabs[9]:
     daily.scorecard(MARKETS, token)
+
 import export
 export.show(day, MARKETS, SECTORS, stocks, token)

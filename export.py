@@ -61,7 +61,7 @@ MAJOR MARKETS (ETF proxies)
 SECTORS (sector ETFs)
 {lines(sectors, day, token)}
 
-STOCKS (top and bottom 5 of a 30-stock watchlist, not the whole S&P 500)
+STOCKS (top and bottom 5 of the S&P 500, 1-day change)
 {movers}
 
 S&P 500 BREADTH: {breadth}
